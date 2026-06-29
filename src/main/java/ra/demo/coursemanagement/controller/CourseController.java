@@ -28,12 +28,14 @@ public class CourseController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Course>> getCourseById(@PathVariable Long id) {
-        Course course = courseService.getCourseById(id);
-        if (course == null) {
+        try {
+            Course course = courseService.getCourseById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", course));
+        } catch (RuntimeException e) {
+            // Bắt ngoại lệ và trả về thông báo lỗi "Course not found"
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy khóa học", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", course));
     }
 
     @PostMapping
@@ -57,21 +59,24 @@ public class CourseController {
             return ResponseEntity.badRequest()
                     .body(new ApiResponse<>(false, "Dữ liệu đầu vào không hợp lệ", null));
         }
-        Course updated = courseService.updateCourse(id, course);
-        if (updated == null) {
+
+        try {
+            Course updated = courseService.updateCourse(id, course);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy khóa học để cập nhật", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Course>> deleteCourseById(@PathVariable Long id) {
-        Course deleted = courseService.deleteCourseById(id);
-        if (deleted == null) {
+        try {
+            Course deleted = courseService.deleteCourseById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy khóa học để xóa", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
     }
 }

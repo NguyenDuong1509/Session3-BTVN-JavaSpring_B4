@@ -5,6 +5,7 @@ import ra.demo.coursemanagement.model.entity.Enrollment;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class EnrollmentRepository {
@@ -20,11 +21,10 @@ public class EnrollmentRepository {
         return enrollments;
     }
 
-    public Enrollment findById(Long id) {
+    public Optional<Enrollment> findById(Long id) {
         return enrollments.stream()
                 .filter(e -> e.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+                .findFirst();
     }
 
     public Enrollment create(Enrollment enrollment) {
@@ -34,16 +34,17 @@ public class EnrollmentRepository {
     }
 
     public Enrollment update(Long id, Enrollment updatedEnrollment) {
-        Enrollment existing = findById(id);
-        if (existing != null) {
-            existing.setStudentName(updatedEnrollment.getStudentName());
-            existing.setCourseId(updatedEnrollment.getCourseId());
-            return existing;
-        }
-        return null;
+        Enrollment existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+
+        existing.setStudentName(updatedEnrollment.getStudentName());
+        existing.setCourseId(updatedEnrollment.getCourseId());
+        return existing;
     }
 
     public void deleteById(Long id) {
-        enrollments.removeIf(e -> e.getId().equals(id));
+        Enrollment existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+        enrollments.remove(existing);
     }
 }

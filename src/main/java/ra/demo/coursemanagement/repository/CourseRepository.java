@@ -5,6 +5,7 @@ import ra.demo.coursemanagement.model.entity.Course;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CourseRepository {
@@ -20,11 +21,10 @@ public class CourseRepository {
         return courses;
     }
 
-    public Course findById(Long id) {
+    public Optional<Course> findById(Long id) {
         return courses.stream()
                 .filter(c -> c.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+                .findFirst();
     }
 
     public Course create(Course course) {
@@ -34,17 +34,18 @@ public class CourseRepository {
     }
 
     public Course update(Long id, Course updatedCourse) {
-        Course existing = findById(id);
-        if (existing != null) {
-            existing.setTitle(updatedCourse.getTitle());
-            existing.setStatus(updatedCourse.getStatus());
-            existing.setInstructorId(updatedCourse.getInstructorId());
-            return existing;
-        }
-        return null;
+        Course existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        existing.setTitle(updatedCourse.getTitle());
+        existing.setStatus(updatedCourse.getStatus());
+        existing.setInstructorId(updatedCourse.getInstructorId());
+        return existing;
     }
 
     public void deleteById(Long id) {
-        courses.removeIf(c -> c.getId().equals(id));
+        Course existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found"));
+        courses.remove(existing);
     }
 }

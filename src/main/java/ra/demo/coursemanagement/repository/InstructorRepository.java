@@ -5,6 +5,7 @@ import ra.demo.coursemanagement.model.entity.Instructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class InstructorRepository {
@@ -20,11 +21,10 @@ public class InstructorRepository {
         return instructors;
     }
 
-    public Instructor findById(Long id) {
+    public Optional<Instructor> findById(Long id) {
         return instructors.stream()
                 .filter(i -> i.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+                .findFirst();
     }
 
     public Instructor create(Instructor instructor) {
@@ -34,16 +34,17 @@ public class InstructorRepository {
     }
 
     public Instructor update(Long id, Instructor updatedInstructor) {
-        Instructor existing = findById(id);
-        if (existing != null) {
-            existing.setName(updatedInstructor.getName());
-            existing.setEmail(updatedInstructor.getEmail());
-            return existing;
-        }
-        return null;
+        Instructor existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found"));
+
+        existing.setName(updatedInstructor.getName());
+        existing.setEmail(updatedInstructor.getEmail());
+        return existing;
     }
 
     public void deleteById(Long id) {
-        instructors.removeIf(i -> i.getId().equals(id));
+        Instructor existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found"));
+        instructors.remove(existing);
     }
 }

@@ -28,12 +28,13 @@ public class EnrollmentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Enrollment>> getEnrollmentById(@PathVariable Long id) {
-        Enrollment enrollment = enrollmentService.getEnrollmentById(id);
-        if (enrollment == null) {
+        try {
+            Enrollment enrollment = enrollmentService.getEnrollmentById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", enrollment));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy lượt đăng ký", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", enrollment));
     }
 
     @PostMapping
@@ -55,21 +56,24 @@ public class EnrollmentController {
             return ResponseEntity.badRequest()
                     .body(new ApiResponse<>(false, "Dữ liệu đầu vào không hợp lệ", null));
         }
-        Enrollment updated = enrollmentService.updateEnrollment(id, enrollment);
-        if (updated == null) {
+
+        try {
+            Enrollment updated = enrollmentService.updateEnrollment(id, enrollment);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy lượt đăng ký để cập nhật", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Enrollment>> deleteEnrollmentById(@PathVariable Long id) {
-        Enrollment deleted = enrollmentService.deleteEnrollmentById(id);
-        if (deleted == null) {
+        try {
+            Enrollment deleted = enrollmentService.deleteEnrollmentById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy lượt đăng ký để xóa", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
     }
 }

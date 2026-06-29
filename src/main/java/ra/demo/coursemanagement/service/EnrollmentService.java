@@ -21,7 +21,8 @@ public class EnrollmentService {
     }
 
     public Enrollment getEnrollmentById(Long id) {
-        return enrollmentRepository.findById(id);
+        return enrollmentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
     }
 
     public Enrollment createEnrollment(Enrollment enrollment) {
@@ -33,10 +34,8 @@ public class EnrollmentService {
     }
 
     public Enrollment deleteEnrollmentById(Long id) {
-        Enrollment enrollment = enrollmentRepository.findById(id);
-        if (enrollment != null) {
-            enrollmentRepository.deleteById(id);
-        }
-        return enrollment;
+        Enrollment existing = getEnrollmentById(id);
+        enrollmentRepository.deleteById(id);
+        return existing;
     }
 }

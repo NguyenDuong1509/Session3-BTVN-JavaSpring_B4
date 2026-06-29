@@ -23,17 +23,18 @@ public class InstructorController {
     @GetMapping
     public ResponseEntity<ApiResponse<List<Instructor>>> getAllInstructors() {
         List<Instructor> data = instructorService.getAllInstructors();
-        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách thành công", data));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách giảng viên thành công", data));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Instructor>> getInstructorById(@PathVariable Long id) {
-        Instructor instructor = instructorService.getInstructorById(id);
-        if (instructor == null) {
+        try {
+            Instructor instructor = instructorService.getInstructorById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", instructor));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", instructor));
     }
 
     @PostMapping
@@ -55,21 +56,24 @@ public class InstructorController {
             return ResponseEntity.badRequest()
                     .body(new ApiResponse<>(false, "Dữ liệu đầu vào không hợp lệ", null));
         }
-        Instructor updated = instructorService.updateInstructor(id, instructor);
-        if (updated == null) {
+
+        try {
+            Instructor updated = instructorService.updateInstructor(id, instructor);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên để cập nhật", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Instructor>> deleteInstructorById(@PathVariable Long id) {
-        Instructor deleted = instructorService.deleteInstructorById(id);
-        if (deleted == null) {
+        try {
+            Instructor deleted = instructorService.deleteInstructorById(id);
+            return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên để xóa", null));
+                    .body(new ApiResponse<>(false, e.getMessage(), null));
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
     }
 }
